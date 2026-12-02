@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarRange, Download, Loader2, Printer, Sparkles, Trash2 } from "lucide-react";
+import { AlertCircle, CalendarRange, Download, Loader2, Printer, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,7 @@ import { generateItinerary } from "@/lib/ai.functions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { itineraryQuery } from "@/lib/queries";
 import { useActiveTrip } from "@/hooks/use-active-trip";
 import { daysBetween, formatDate, formatMoney } from "@/lib/format";
@@ -29,13 +30,15 @@ function ItineraryPage() {
   const queryClient = useQueryClient();
   const { data: days = [], isLoading: loadingDays } = useQuery(itineraryQuery(trip?.id ?? null));
 
-  const totalDays = trip ? Math.max(1, daysBetween(trip.start_date, trip.end_date) + 1) : 0;
+  // daysBetween() already returns the INCLUSIVE day count (e.g. 12 Apr ->
+  // 18 Apr = 7, same start/end date = 1) — do not add +1 again here.
+  const totalDays = trip ? Math.max(1, daysBetween(trip.start_date, trip.end_date)) : 0;
 
   const generate = useMutation({
     mutationFn: async () => {
-      if (!trip) throw new Error("Create a trip first");
+      if (!trip) throw new Error("Create a trip first.");
       const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) throw new Error("Sign in first");
+      if (!auth.user) throw new Error("Please sign in again to generate an itinerary.");
       const res = await generateItinerary({
         data: {
           days: Math.min(21, totalDays),
@@ -49,6 +52,7 @@ function ItineraryPage() {
             travelType: trip.travel_type,
             transport: trip.transport,
             hotelPreference: trip.hotel_preference,
+            notes: trip.notes ?? "",
           },
         },
       });
@@ -74,8 +78,11 @@ function ItineraryPage() {
       const { error } = await supabase.from("itinerary_days").insert(rows);
       if (error) throw new Error(error.message);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["itinerary", trip?.id] });
+    onSuccess: async () => {
+      // Refetch (not just invalidate) so the new days are on-screen
+      // immediately, with no manual page refresh required.
+      await queryClient.invalidateQueries({ queryKey: ["itinerary", trip?.id] });
+      await queryClient.refetchQueries({ queryKey: ["itinerary", trip?.id] });
       toast.success("Itinerary generated");
     },
     onError: (e) => toast.error(e.message),
@@ -119,6 +126,7 @@ function ItineraryPage() {
         `Afternoon: ${d.afternoon ?? "-"}`,
         `Evening: ${d.evening ?? "-"}`,
         `Stay: ${d.hotel ?? "-"}`,
+        `Getting around: ${d.travel_notes ?? "-"}`,
         `Estimated: ${formatMoney(Number(d.estimated_cost))}`,
       ].forEach((line) => {
         doc.splitTextToSize(line, 505).forEach((l: string) => {
@@ -181,11 +189,24 @@ function ItineraryPage() {
         </div>
       </div>
 
+      {generate.isError && (
+        <Alert variant="destructive" className="no-print">
+          <AlertCircle className="size-4" />
+          <AlertTitle>Couldn't generate the itinerary</AlertTitle>
+          <AlertDescription>
+            {generate.error instanceof Error ? generate.error.message : "Something went wrong."}
+          </AlertDescription>
+        </Alert>
+      )}
+
       {loadingDays || generate.isPending ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-36 w-full rounded-2xl" />
           ))}
+          {generate.isPending && (
+            <p className="text-sm text-muted-foreground">Generating your personalized itinerary…</p>
+          )}
         </div>
       ) : days.length === 0 ? (
         <Card className="shadow-card">

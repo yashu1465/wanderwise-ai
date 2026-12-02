@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  Ban,
   Bell,
   CalendarRange,
+  Coins,
   CreditCard,
   Heart,
   LayoutDashboard,
@@ -38,7 +40,9 @@ const nav = [
   { to: "/assistant", label: "AI assistant", icon: MessageSquareText },
   { to: "/itinerary", label: "Itinerary", icon: CalendarRange },
   { to: "/bookings", label: "Bookings", icon: CreditCard },
+  { to: "/cancel-booking", label: "Cancel booking", icon: Ban },
   { to: "/expenses", label: "Expenses", icon: Wallet },
+  { to: "/currency-converter", label: "Currency Converter", icon: Coins },
   { to: "/favorites", label: "Wishlist", icon: Heart },
 ] as const;
 
@@ -61,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
+              <Button variant="ghost" size="icon" className="xl:hidden" aria-label="Open menu">
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
@@ -90,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="text-base font-semibold tracking-tight">Voyagr</span>
           </Link>
 
-          <nav className="mx-2 hidden flex-1 items-center gap-1 lg:flex">
+          <nav className="mx-2 hidden flex-1 items-center gap-1 xl:flex">
             {nav.map((item) => (
               <Link
                 key={item.to}

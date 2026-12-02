@@ -16,7 +16,9 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
 import { Route as AuthenticatedBookingsRouteImport } from './routes/_authenticated/bookings'
+import { Route as AuthenticatedCancelBookingRouteImport } from './routes/_authenticated/cancel-booking'
 import { Route as AuthenticatedConfirmationRouteImport } from './routes/_authenticated/confirmation'
+import { Route as AuthenticatedCurrencyConverterRouteImport } from './routes/_authenticated/currency-converter'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedExpensesRouteImport } from './routes/_authenticated/expenses'
 import { Route as AuthenticatedFavoritesRouteImport } from './routes/_authenticated/favorites'
@@ -61,10 +63,22 @@ const AuthenticatedBookingsRoute = AuthenticatedBookingsRouteImport.update({
   path: '/bookings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCancelBookingRoute =
+  AuthenticatedCancelBookingRouteImport.update({
+    id: '/cancel-booking',
+    path: '/cancel-booking',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedConfirmationRoute =
   AuthenticatedConfirmationRouteImport.update({
     id: '/confirmation',
     path: '/confirmation',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCurrencyConverterRoute =
+  AuthenticatedCurrencyConverterRouteImport.update({
+    id: '/currency-converter',
+    path: '/currency-converter',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -120,7 +134,9 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bookings': typeof AuthenticatedBookingsRoute
+  '/cancel-booking': typeof AuthenticatedCancelBookingRoute
   '/confirmation': typeof AuthenticatedConfirmationRoute
+  '/currency-converter': typeof AuthenticatedCurrencyConverterRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/expenses': typeof AuthenticatedExpensesRoute
   '/favorites': typeof AuthenticatedFavoritesRoute
@@ -138,7 +154,9 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/bookings': typeof AuthenticatedBookingsRoute
+  '/cancel-booking': typeof AuthenticatedCancelBookingRoute
   '/confirmation': typeof AuthenticatedConfirmationRoute
+  '/currency-converter': typeof AuthenticatedCurrencyConverterRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/expenses': typeof AuthenticatedExpensesRoute
   '/favorites': typeof AuthenticatedFavoritesRoute
@@ -158,7 +176,9 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/bookings': typeof AuthenticatedBookingsRoute
+  '/_authenticated/cancel-booking': typeof AuthenticatedCancelBookingRoute
   '/_authenticated/confirmation': typeof AuthenticatedConfirmationRoute
+  '/_authenticated/currency-converter': typeof AuthenticatedCurrencyConverterRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/expenses': typeof AuthenticatedExpensesRoute
   '/_authenticated/favorites': typeof AuthenticatedFavoritesRoute
@@ -178,7 +198,9 @@ export interface FileRouteTypes {
     | '/faq'
     | '/assistant'
     | '/bookings'
+    | '/cancel-booking'
     | '/confirmation'
+    | '/currency-converter'
     | '/dashboard'
     | '/expenses'
     | '/favorites'
@@ -196,7 +218,9 @@ export interface FileRouteTypes {
     | '/faq'
     | '/assistant'
     | '/bookings'
+    | '/cancel-booking'
     | '/confirmation'
+    | '/currency-converter'
     | '/dashboard'
     | '/expenses'
     | '/favorites'
@@ -215,7 +239,9 @@ export interface FileRouteTypes {
     | '/faq'
     | '/_authenticated/assistant'
     | '/_authenticated/bookings'
+    | '/_authenticated/cancel-booking'
     | '/_authenticated/confirmation'
+    | '/_authenticated/currency-converter'
     | '/_authenticated/dashboard'
     | '/_authenticated/expenses'
     | '/_authenticated/favorites'
@@ -286,11 +312,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBookingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/cancel-booking': {
+      id: '/_authenticated/cancel-booking'
+      path: '/cancel-booking'
+      fullPath: '/cancel-booking'
+      preLoaderRoute: typeof AuthenticatedCancelBookingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/confirmation': {
       id: '/_authenticated/confirmation'
       path: '/confirmation'
       fullPath: '/confirmation'
       preLoaderRoute: typeof AuthenticatedConfirmationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/currency-converter': {
+      id: '/_authenticated/currency-converter'
+      path: '/currency-converter'
+      fullPath: '/currency-converter'
+      preLoaderRoute: typeof AuthenticatedCurrencyConverterRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
@@ -362,7 +402,9 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedBookingsRoute: typeof AuthenticatedBookingsRoute
+  AuthenticatedCancelBookingRoute: typeof AuthenticatedCancelBookingRoute
   AuthenticatedConfirmationRoute: typeof AuthenticatedConfirmationRoute
+  AuthenticatedCurrencyConverterRoute: typeof AuthenticatedCurrencyConverterRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedExpensesRoute: typeof AuthenticatedExpensesRoute
   AuthenticatedFavoritesRoute: typeof AuthenticatedFavoritesRoute
@@ -377,7 +419,9 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedBookingsRoute: AuthenticatedBookingsRoute,
+  AuthenticatedCancelBookingRoute: AuthenticatedCancelBookingRoute,
   AuthenticatedConfirmationRoute: AuthenticatedConfirmationRoute,
+  AuthenticatedCurrencyConverterRoute: AuthenticatedCurrencyConverterRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedExpensesRoute: AuthenticatedExpensesRoute,
   AuthenticatedFavoritesRoute: AuthenticatedFavoritesRoute,

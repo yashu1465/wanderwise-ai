@@ -11,6 +11,7 @@ import { useActiveTrip } from "@/hooks/use-active-trip";
 import { daysBetween, formatDate, formatMoney } from "@/lib/format";
 import { recommendedDestinations } from "@/lib/travel-data";
 import { WeatherCard } from "@/components/weather-card";
+import { countActiveBookings } from "@/lib/booking-status";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -100,7 +101,7 @@ function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard icon={Wallet} label="Budget" value={formatMoney(budget)} hint={`${pct}% used`} />
         <StatCard icon={TrendingUp} label="Spent" value={formatMoney(spent)} hint={`${expenses.length} entries`} />
-        <StatCard icon={Plane} label="Bookings" value={String(bookings.length)} hint="confirmed & pending" />
+        <StatCard icon={Plane} label="Bookings" value={String(countActiveBookings(bookings))} hint="active (not cancelled)" />
         <StatCard icon={CalendarRange} label="Nights" value={String(nights)} hint="on this trip" />
       </div>
 

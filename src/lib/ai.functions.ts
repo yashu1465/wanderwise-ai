@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { buildLocalItinerary } from "./itinerary-data";
 
 const TripContext = z.object({
   source: z.string().max(120).default(""),
@@ -11,6 +12,7 @@ const TripContext = z.object({
   travelType: z.string().max(40).default("solo"),
   transport: z.string().max(40).default("flight"),
   hotelPreference: z.string().max(40).default("standard"),
+  notes: z.string().max(1000).default(""),
 });
 
 const SuggestInput = z.object({ trip: TripContext });
@@ -31,9 +33,11 @@ function tripLine(t: z.infer<typeof TripContext>) {
     t.endDate || "flexible"
   }; Budget: INR ${t.budget}; Travellers: ${t.travelers}; Trip type: ${t.travelType}; Transport: ${
     t.transport
-  }; Hotel preference: ${t.hotelPreference}.`;
+  }; Hotel preference: ${t.hotelPreference}${t.notes ? `; Traveller notes: ${t.notes}` : ""}.`;
 }
 
+// Unchanged — still calls the external AI gateway. Only used by the Plan
+// page's "Get AI suggestions" panel, not by the Itinerary page anymore.
 export const getAiSuggestions = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => SuggestInput.parse(input))
   .handler(async ({ data }) => {
@@ -45,6 +49,8 @@ export const getAiSuggestions = createServerFn({ method: "POST" })
     return { text };
   });
 
+// Unchanged — still calls the external AI gateway. Only used by the
+// Assistant chat page, not by the Itinerary page anymore.
 export const chatWithAssistant = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => ChatInput.parse(input))
   .handler(async ({ data }) => {
@@ -60,36 +66,18 @@ export const chatWithAssistant = createServerFn({ method: "POST" })
     return { text };
   });
 
-const DaySchema = z.object({
-  day: z.number(),
-  title: z.string().default(""),
-  morning: z.string().default(""),
-  afternoon: z.string().default(""),
-  evening: z.string().default(""),
-  hotel: z.string().default(""),
-  travel: z.string().default(""),
-  cost: z.number().default(0),
-});
-
+// Itinerary generation — now fully local/offline. No API key, no network
+// call. Runs a curated real-attraction dataset (src/lib/itinerary-data.ts)
+// keyed by destination, so "Generate with AI" always works for a demo.
 export const generateItinerary = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => ItineraryInput.parse(input))
   .handler(async ({ data }) => {
-    const { runAI } = await import("./ai.server");
-    const raw = await runAI(
-      "You output ONLY valid minified JSON. No markdown fences, no commentary.",
-      `Build a ${data.days}-day travel itinerary. ${tripLine(data.trip)}\n\nReturn JSON of shape {"days":[{"day":1,"title":"","morning":"","afternoon":"","evening":"","hotel":"","travel":"","cost":0}]}. cost is estimated INR for that day for the whole group. Keep each field under 220 characters.`,
+    return buildLocalItinerary(
+      {
+        destination: data.trip.destination,
+        budget: data.trip.budget,
+        hotelPreference: data.trip.hotelPreference,
+      },
+      data.days,
     );
-    const cleaned = raw
-      .replace(/^```(?:json)?/i, "")
-      .replace(/```$/, "")
-      .trim();
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(cleaned);
-    } catch {
-      throw new Error("The AI returned an unexpected format. Please try again.");
-    }
-    const result = z.object({ days: z.array(DaySchema).min(1) }).safeParse(parsed);
-    if (!result.success) throw new Error("The AI returned an unexpected format. Please try again.");
-    return result.data;
   });
