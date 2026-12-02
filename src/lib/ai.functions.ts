@@ -39,7 +39,7 @@ function tripLine(t: z.infer<typeof TripContext>) {
 // Unchanged — still calls the external AI gateway. Only used by the Plan
 // page's "Get AI suggestions" panel, not by the Itinerary page anymore.
 export const getAiSuggestions = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => SuggestInput.parse(input))
+  .validator((input: unknown) => SuggestInput.parse(input))
   .handler(async ({ data }) => {
     const { runAI } = await import("./ai.server");
     const text = await runAI(
@@ -52,7 +52,7 @@ export const getAiSuggestions = createServerFn({ method: "POST" })
 // Unchanged — still calls the external AI gateway. Only used by the
 // Assistant chat page, not by the Itinerary page anymore.
 export const chatWithAssistant = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ChatInput.parse(input))
+  .validator((input: unknown) => ChatInput.parse(input))
   .handler(async ({ data }) => {
     const { runAI } = await import("./ai.server");
     const context = data.trip ? `Current trip context: ${tripLine(data.trip)}` : "No trip saved yet.";
@@ -70,7 +70,7 @@ export const chatWithAssistant = createServerFn({ method: "POST" })
 // call. Runs a curated real-attraction dataset (src/lib/itinerary-data.ts)
 // keyed by destination, so "Generate with AI" always works for a demo.
 export const generateItinerary = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ItineraryInput.parse(input))
+  .validator((input: unknown) => ItineraryInput.parse(input))
   .handler(async ({ data }) => {
     return buildLocalItinerary(
       {
